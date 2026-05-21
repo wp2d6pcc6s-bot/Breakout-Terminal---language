@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STATION_04_LEXICON</title>
+    <style>
+        :root { --neon: #22ff22; --bg: #050805; --dim: #003300; --fail: #ff0000; --active: #00ff00; }
+        body { background: var(--bg); color: var(--neon); font-family: 'Courier New', monospace; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; overflow: hidden; text-transform: uppercase; }
+        #monitor { width: 95%; max-width: 1100px; border: 3px solid var(--neon); padding: 30px; background: rgba(0, 15, 0, 0.95); position: relative; z-index: 1; box-shadow: inset 0 0 20px rgba(0,255,0,0.2); }
+        .ws-grid { display: grid; grid-template-columns: repeat(10, 40px); gap: 5px; margin: 20px auto; width: fit-content; }
+        .ws-cell { width: 40px; height: 40px; border: 1px solid var(--dim); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 1.2rem; transition: 0.1s; user-select: none;}
+        .ws-cell:hover { background: var(--dim); }
+        .ws-cell.selected { background: var(--neon); color: #000; }
+        .clues-container { text-align: left; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 5px; font-size: 0.85rem; margin-bottom: 20px; border-left: 4px solid var(--neon); line-height: 1.4; }
+        .hidden { display: none; }
+        .btn { background: var(--neon); color: #000; border: none; padding: 15px 30px; font-family: inherit; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 1rem; }
+        #main-input { background: transparent; border: none; border-bottom: 2px solid var(--neon); color: var(--neon); font-family: inherit; font-size: 1.8rem; text-align: center; outline: none; width: 85%; margin-top: 20px;}
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+        /* === ESCAPE ROOM POLISH === */
+        .station-id { font-size: 0.75rem; color: #1a6b1a; letter-spacing: 4px; margin-bottom: 6px; display: block; }
+        .room-title { font-size: 0.7rem; color: #1a6b1a; letter-spacing: 3px; text-align: right; position: absolute; top: 14px; right: 20px; }
+        .skill-tags { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 24px 0; }
+        .skill-tag {
+            border: 1px solid var(--neon);
+            color: var(--neon);
+            font-size: 0.72rem;
+            letter-spacing: 3px;
+            padding: 5px 14px;
+            background: rgba(34,255,34,0.06);
+            box-shadow: 0 0 8px rgba(34,255,34,0.15);
+        }
+        .skill-tag::before { content: "▸ "; }
+        .divider-line { border: none; border-top: 1px solid #1a4d1a; margin: 18px 0; }
+        .mission-block { border-left: 3px solid var(--neon); padding-left: 16px; margin: 16px 0; }
+        .mission-block p { margin: 6px 0; }
+        .status-line { font-size: 0.8rem; color: #3a8a3a; letter-spacing: 2px; margin-top: 20px; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+        .blink { animation: blink 1.4s infinite; }
+    </style>
+</head>
+<body>
+
+<div id="monitor">
+    <div id="intro">
+        <span class="room-title">BREAKOUT TERMINAL // STATION 04 OF 04</span>
+        <span class="station-id">◈ LEXICON_SYSTEMS_NODE // ARCHIVE CORRUPTION DETECTED</span>
+        <h1>STATION_04: CRYPTIC_LEXICON</h1>
+
+        <div class="skill-tags">
+            <span class="skill-tag">READING COMPREHENSION</span>
+            <span class="skill-tag">LOGICAL REASONING</span>
+            <span class="skill-tag">CRITICAL THINKING</span>
+        </div>
+
+        <hr class="divider-line">
+
+        <div class="mission-block">
+            <p><strong>MISSION:</strong> RECOVER CORRUPTED ARCHIVES // FIVE SUB-ROUTINES STAND BETWEEN YOU AND THE CORE FRAGMENT.</p>
+            <p style="font-size: 0.9rem; color: #3a8a3a; margin-top: 10px;">READ CAREFULLY. EVERY WORD IS A CLUE. LOGIC AND LANGUAGE ARE YOUR ONLY TOOLS.</p>
+        </div>
+
+        <hr class="divider-line">
+
+        <p class="status-line">STATUS: ARCHIVE CORRUPTION ACTIVE <span class="blink">▮</span> // DECRYPTION REQUIRED // 5 SUB-ROUTINES</p>
+
+        <button class="btn" onclick="nextLevel()" style="margin-top: 28px;">START DECRYPTION</button>
+    </div>
+
+    <div id="game-zone" class="hidden">
+        <h2 id="lvl-header">SUB-ROUTINE: 01</h2>
+        <p id="instruction" style="color:#fff; font-size:1.1rem; margin-bottom:15px;"></p>
+        <div id="stage-content"></div>
+        <div id="input-area" class="hidden">
+            <input type="text" id="main-input" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="DATA ENTRY">
+        </div>
+        <div id="status-msg" style="margin-top:10px; height: 20px; color: var(--fail); font-weight: bold;"></div>
+        <button id="check-btn" class="btn" onclick="checkAnswer()">VERIFY ACCESS</button>
+    </div>
+
+    <div id="success" class="hidden" style="text-align: center;">
+        <h1 style="color: #fff;">DECRYPTION COMPLETE</h1>
+        <div style="font-size: 5rem; text-shadow: 0 0 20px var(--neon); margin: 20px 0;">TEAMWORK</div>
+        <p>STATION 04 SECURED. PROCEED TO FINAL CHALLENGE.</p>
+    </div>
+</div>
+
+<script>
+let currentLvl = 0;
+let riddleIdx = 0;
+const content = document.getElementById('stage-content');
+const instr = document.getElementById('instruction');
+const header = document.getElementById('lvl-header');
+const inputArea = document.getElementById('input-area');
+const mainInp = document.getElementById('main-input');
+
+const riddles = [
+    {q: "I HAVE HUNDREDS OF STORIES BUT CANNOT SPEAK. I HAVE A SPINE FOR EVERY STORY, BUT NOT A SINGLE BONE.", a: "LIBRARY"},
+    {q: "I HAVE A MOUTH BUT NEVER SPEAK, I HAVE A BED BUT NEVER SLEEP, I RUN BUT NEVER WALK.", a: "RIVER"},
+    {q: "FORWARD I AM HEAVY, BUT BACKWARD I AM NOT.", a: "TON"}
+];
+
+function nextLevel() {
+    currentLvl++;
+    document.getElementById('intro').classList.add('hidden');
+    document.getElementById('game-zone').classList.remove('hidden');
+    inputArea.classList.add('hidden');
+    content.innerHTML = "";
+    document.getElementById('status-msg').innerText = "";
+    if(currentLvl === 1) setupRiddles();
+    else if(currentLvl === 2) setupLogicChain();
+    else if(currentLvl === 3) setupWordSearch();
+    else if(currentLvl === 4) setupZebra();
+    else if(currentLvl === 5) setupLogicSquare();
+}
+
+function setupRiddles() {
+    header.innerText = "SUB-ROUTINE 01: ENIGMA ANALYZER";
+    instr.innerText = `DECODE THE CONCEPT [${riddleIdx+1}/3]`;
+    content.innerHTML = `<p style="font-size:1.4rem; border: 1px solid var(--dim); padding:20px; line-height:1.6;">${riddles[riddleIdx].q}</p>`;
+    inputArea.classList.remove('hidden');
+    mainInp.value = "";
+    mainInp.focus();
+}
+
+function setupLogicChain() {
+    header.innerText = "SUB-ROUTINE 02: SEQUENCE RECONSTRUCTION";
+    instr.innerText = "RECOVER THE 6 HIDDEN KEYWORDS IN ORDER";
+    content.innerHTML = `
+        <div style="color:#fff; font-size:1rem; letter-spacing:1px; margin-bottom:15px; background:rgba(255,255,255,0.1); padding:10px;">
+            FRAGMENTS: [S-O-C-I] [G-R-A-D] [V-I-K-I] [P-H-Y-S] [D-E-L-V] [S-C-I-E]
+        </div>
+        <div style="text-align:left; font-size:0.85rem; border-left: 3px solid var(--neon); padding-left:15px; line-height:1.8;">
+            1. THE FIRST WORD IS THE MASCOT.<br>
+            2. THE SECOND WORD ENDS WITH THE LETTER 'W'.<br>
+            3. THE THIRD WORD STARTS WITH THE LAST LETTER OF THE FIRST WORD.<br>
+            4. THE FOURTH WORD IS THE ONLY ONE CONTAINING THE LETTER 'O'.<br>
+            5. THE FIFTH WORD IS THE ONLY ONE CONTAINING THE LETTER 'Y'.<br>
+            6. THE FINAL WORD CONTAINS THE LETTER 'C' TWO TIMES.
+        </div>
+        <p style="font-size:0.75rem; color:#888; margin-top:15px;">ENTER ALL 6 WORDS (SPACES ONLY):</p>
+    `;
+    inputArea.classList.remove('hidden');
+    mainInp.value = "";
+}
+
+function setupWordSearch() {
+    header.innerText = "SUB-ROUTINE 03: GRID INTERROGATION";
+    instr.innerText = "LOCATE THE 5 SCHOOL KEYWORDS";
+    let gridData = [
+        ['L','M','U','S','I','C','X','X','X','X'],
+        ['I','X','X','X','X','X','X','X','X','B'],
+        ['B','L','O','C','K','E','R','X','X','I'],
+        ['R','S','X','X','X','X','X','X','X','O'],
+        ['A','X','T','X','X','X','X','X','X','L'],
+        ['R','X','X','U','X','X','X','X','X','O'],
+        ['Y','X','X','X','D','X','X','X','X','G'],
+        ['X','X','X','X','X','E','X','X','X','Y'],
+        ['X','X','X','X','X','X','N','X','X','X'],
+        ['X','X','X','X','X','X','X','T','X','X']
+    ];
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    gridData = gridData.map(row => row.map(char => char === 'X' ? alphabet[Math.floor(Math.random()*26)] : char));
+    let html = `<div class="clues-container">
+        1. THE SUBJECT WHERE YOU PLAY INSTRUMENTS<br>
+        2. THE SUBJECT WHERE YOU STUDY CELLS AND ANIMALS<br>
+        3. THE QUIET PLACE FULL OF BOOKS<br>
+        4. A PERSON WHO GOES TO SCHOOL TO LEARN<br>
+        5. WHERE YOU STORE YOUR BACKPACK AND BOOKS
+    </div><div class="ws-grid">`;
+    gridData.forEach((row, r) => { row.forEach((char, c) => {
+            html += `<div class="ws-cell" onclick="toggleCell(this, ${r}, ${c})">${char}</div>`;
+    });});
+    content.innerHTML = html + `</div>`;
+}
+
+let selectedCells = new Set();
+window.toggleCell = (el, r, c) => {
+    let key = `${r}-${c}`;
+    if(selectedCells.has(key)) { selectedCells.delete(key); el.classList.remove('selected'); }
+    else { selectedCells.add(key); el.classList.add('selected'); }
+}
+
+function setupZebra() {
+    header.innerText = "SUB-ROUTINE 04: THE ARCHIVE LOCKDOWN";
+    instr.innerText = "CRACK THE 5-DIGIT LOCKER CODE";
+    content.innerHTML = `
+        <div class="clues-container" style="font-size: 0.85rem;">
+            1. THE SUM OF ALL FIVE DIGITS IS 23.<br>
+            2. LOCKER 2'S DIGIT IS DOUBLE LOCKER 1'S DIGIT.<br>
+            3. LOCKER 3'S DIGIT IS THE LOWEST OF ALL FIVE.<br>
+            4. LOCKER 4'S DIGIT IS THE HIGHEST OF ALL FIVE.<br>
+            5. LOCKER 5'S DIGIT IS LOCKER 3'S DIGIT MULTIPLIED BY 2.<br>
+            6. THE DIFFERENCE BETWEEN LOCKER 4 AND LOCKER 2 IS 2.
+        </div>
+        <p style="margin-top:15px; color: #fff;">ENTER THE 5-DIGIT CODE (LOCKER 1 THROUGH 5):</p>
+    `;
+    inputArea.classList.remove('hidden');
+    mainInp.value = "";
+}
+
+let sqArr = Array(16).fill("");
+const sqWords = ["DELTA", "SPIRIT", "VIKING", "RAIDER"];
+function setupLogicSquare() {
+    header.innerText = "SUB-ROUTINE 05: SEMANTIC SQUARE";
+    instr.innerText = "NO REPEATS IN ANY ROW OR COLUMN";
+    let g = '<div style="display:grid; grid-template-columns:repeat(4,95px); gap:8px; margin:20px auto; width:fit-content;">';
+    for(let i=0; i<16; i++) g += `<div onclick="cyc(${i})" id="sq-${i}" style="width:95px; height:95px; border:1px solid var(--neon); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:0.8rem; background: rgba(0,20,0,0.5);">${sqArr[i]}</div>`;
+    content.innerHTML = g + '</div><p style="color: #888;">TIP: "SPIRIT" FILLS THE MAIN DIAGONAL (TOP-LEFT TO BOTTOM-RIGHT)</p>';
+}
+window.cyc = (i) => {
+    let cur = sqArr[i];
+    sqArr[i] = sqWords[(sqWords.indexOf(cur)+1)%sqWords.length];
+    if(cur==="") sqArr[i]=sqWords[0];
+    document.getElementById(`sq-${i}`).innerText = sqArr[i];
+}
+
+function checkAnswer() {
+    let val = mainInp.value.toUpperCase().trim();
+    if(currentLvl === 1) {
+        if(val === riddles[riddleIdx].a) { riddleIdx++; if(riddleIdx < 3) setupRiddles(); else nextLevel(); } else triggerFail();
+    }
+    else if(currentLvl === 2) {
+        if(val === "VIKING DELVIEW GRADES SOCIALS PHYSICS SCIENCE") nextLevel(); else triggerFail();
+    }
+    else if(currentLvl === 3) {
+        const musicFound = ["0-1","0-2","0-3","0-4","0-5"].every(k => selectedCells.has(k));
+        const lockerFound = ["2-1","2-2","2-3","2-4","2-5","2-6"].every(k => selectedCells.has(k));
+        const bioFound = ["1-9","2-9","3-9","4-9","5-9","6-9","7-9"].every(k => selectedCells.has(k));
+        const libFound = ["0-0","1-0","2-0","3-0","4-0","5-0","6-0"].every(k => selectedCells.has(k));
+        const stuFound = ["3-1","4-2","5-3","6-4","7-5","8-6","9-7"].every(k => selectedCells.has(k));
+        if(musicFound && lockerFound && bioFound && libFound && stuFound) nextLevel(); else triggerFail();
+    }
+    else if(currentLvl === 4) {
+        // Strip all spaces/dashes in case they format it oddly
+        let code = val.replace(/[\s\-]/g, '');
+        if(code === "36284") nextLevel(); else triggerFail();
+    }
+    else if(currentLvl === 5) {
+        let pass = true;
+        for(let i=0; i<4; i++) {
+            let r = [sqArr[i*4], sqArr[i*4+1], sqArr[i*4+2], sqArr[i*4+3]];
+            let c = [sqArr[i], sqArr[i+4], sqArr[i+8], sqArr[i+12]];
+            if(new Set(r).size !== 4 || r.includes("")) pass = false;
+            if(new Set(c).size !== 4 || c.includes("")) pass = false;
+        }
+        if(pass) finish(); else triggerFail();
+    }
+}
+
+function triggerFail() {
+    document.getElementById('monitor').classList.add('shake');
+    document.getElementById('status-msg').innerText = "ERROR: ACCESS DENIED";
+    setTimeout(() => {
+        document.getElementById('monitor').classList.remove('shake');
+        document.getElementById('status-msg').innerText = "";
+    }, 800);
+}
+
+function finish() {
+    document.getElementById('game-zone').classList.add('hidden');
+    document.getElementById('success').classList.remove('hidden');
+}
+mainInp.addEventListener('keypress', (e) => { if(e.key==='Enter') checkAnswer(); });
+</script>
+
+<script>
+    // 1. Disable Right-Click menu
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        alert("!! SECURITY ALERT: UNAUTHORIZED SYSTEM INSPECTION DETECTED !!");
+    });
+
+    // 2. Disable F12 and Developer Tool Keyboard Shortcuts
+    document.onkeydown = function(e) {
+        // F12, Ctrl+Shift+I (Inspect), Ctrl+Shift+J (Console), Ctrl+U (View Source)
+        if(e.keyCode == 123 || 
+          (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) || 
+          (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0))) {
+            
+            alert("!! SECURITY ALERT: KEYBOARD BYPASS ATTEMPTED !!");
+            return false;
+        }
+    };
+</script>
+
+</body>
+</html>
